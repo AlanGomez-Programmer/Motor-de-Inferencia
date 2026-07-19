@@ -60,6 +60,27 @@ base_de_conocimiento = [
         "conclusion": "Limpiar ventiladores y reaplicar pasta térmica",
         "confianza": 0.90
     },
+    {
+        "id": "R08",
+        "descripcion": "Problema de BIOS",
+        "condiciones": ["enciende", "pantalla_negra", "sin_pitidos", "se_apaga_solo", "cambios_bios_recientes"],
+        "conclusion": "Retirar la batería o aplicar la restauración forzada de firmware mediante USB BIOS Flashback",
+        "confianza": 0.83
+    },
+    {
+        "id": "R09",
+        "descripcion": "Problema de placa madre",
+        "condiciones": ["enciende", "pantalla_negra", "sin_pitidos", "olor_quemado_placa"],
+        "conclusion": "Revisar placa base y conexiones internas",
+        "confianza": 0.82
+    },
+    {
+        "id": "R10",
+        "descripcion": "Falla de hardware de audio",
+        "condiciones": ["enciende", "sin_audio", "audio_no_detectado"],
+        "conclusion": "Revisar conexión de la tarjeta de sonido, probar con auriculares/parlantes distintos y verificar en el administrador de dispositivos",
+        "confianza": 0.90
+    }
 ]
 
 
@@ -166,7 +187,12 @@ PREGUNTAS = {
     "ventilador_siempre_activo":"¿El ventilador está siempre a máxima velocidad?",
     "pantalla_azul_frecuente":  "¿Aparece pantalla azul (BSOD) con frecuencia?",
     "se_apaga_solo":            "¿El equipo se apaga solo sin advertencia?",
-    "calor_excesivo":           "¿El chasis está muy caliente al tacto?"
+    "calor_excesivo":           "¿El chasis está muy caliente al tacto?", 
+    # Se agregaron nuevas preguntas para tener consistencia ccn la base de conocimeinto
+    "cambios_bios_recientes":    "¿Se actualizo o se realizaron cambios recientes en la BIOS/UEFI?",
+    "olor_quemado_placa":        "¿Percibes olor a quemado o ves componentes (capacitores) hinchados/dañados en la placa madre?",
+    "sin_audio":                "¿El equipo no emite ningún sonido por los parlantes o auriculares?",
+    "audio_no_detectado":       "¿El sistema no detecta ningún dispositivo de audio conectado?"
 }
 
 def consultar():
