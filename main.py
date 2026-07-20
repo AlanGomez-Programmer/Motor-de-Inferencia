@@ -1,3 +1,5 @@
+from utils import recibirLetras;
+
 # ================================================================
 # SISTEMA EXPERTO: Diagnóstico de PC
 # Implementación con motor de inferencia hacia adelante
@@ -234,9 +236,11 @@ def mostrar_backward_chaining(base_conocimiento, hechos, regla_confirmada):
     if not faltantes:
         print(f'  Diagnostico confirmado: {regla_confirmada["id"]} — {regla_confirmada["descripcion"]}')
         print(f'  Todos los sintomas necesarios estan presentes: {regla_confirmada["condiciones"]}')
+        print()
     else:
         print(f'  Diagnostico "{regla_confirmada["descripcion"]}" aun incompleto.')
         print(f'  Faltaria confirmar: {faltantes}')
+        print()
 
 # ──────────────────────────────────────────────────────────────
 # COMPONENTE 5: INTERFAZ DE USUARIO
@@ -273,7 +277,8 @@ def consultar():
     print()
 
     for sintoma, pregunta in PREGUNTAS.items():
-        resp = input(f'  {pregunta} [s/n]: ').strip().lower()
+        pregu = input(f'  {pregunta} [s/n]: ').strip().lower();
+        resp = recibirLetras(pregu)
         if resp == 's':
             base_de_hechos.add(sintoma)
     inferir(base_de_conocimiento, base_de_hechos)
