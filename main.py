@@ -141,6 +141,8 @@ def inferir(base_conocimiento, hechos):
         contador += 1;
         print()
 
+    regla = reglas[0]
+
     # COMPONENTE 4: INTERFAZ DE EXPLICACIÓN
     print('  TRAZABILIDAD DEL RAZONAMIENTO')
     print('  ───────────────────────────────────────────────────')
@@ -148,9 +150,72 @@ def inferir(base_conocimiento, hechos):
     if len(conflict_set) > 1:
         descartadas = [r['id'] for r in conflict_set if r['id'] != regla['id']]
         print(f'  Reglas descartadas por menor confianza: {descartadas}')
+    
+    mostrar_backward_chaining(base_conocimiento, hechos, regla)
     print('━' * 55)
 
 
+# ──────────────────────────────────────────────────────────────
+# COMPONENTE 3b: ENCADENAMIENTO HACIA ATRAS (BAKCWARD CHAIN)
+# Toma todas la hipotesis, las busca y las compara con las 
+# condiciones, para dar solo una sola hipotesis
+# ──────────────────────────────────────────────────────────────
+def buscar_regla(meta, base_conocimiento):
+    return next(  # Extrae la primera regla encontrada
+        (r for r in base_conocimiento
+         if r['id'] == meta or r['descripcion'] == meta or r['conclusion'] == meta),
+        None
+    )
+
+
+def backward_chain(meta, base_conocimiento, hechos):
+    """
+    Encadenamiento hacia atrás.
+    Dada una meta (id, descripcion o conclusion de una regla), determina
+    de forma recursiva que sintomas faltan por confirmar en 'hechos'
+    para llegar a esa conclusion.
+    """
+    visitados = set()
+
+    def resolver(meta):
+        regla = buscar_regla(meta, base_conocimiento)
+
+        if regla is None:
+            return [] if meta in hechos else [meta]
+
+        if regla['id'] in visitados:
+            return []
+        visitados.add(regla['id'])
+
+        faltantes = []
+        for condicion in regla['condiciones']:
+            if condicion in hechos:
+                continue
+
+            sub_regla = buscar_regla(condicion, base_conocimiento)
+            if sub_regla:
+                faltantes.extend(resolver(condicion))
+            else:
+                faltantes.append(condicion)
+
+        return faltantes
+
+    return resolver(meta)
+
+
+def mostrar_backward_chaining(base_conocimiento, hechos, regla_confirmada):
+    print()
+    print('  ENCADENAMIENTO HACIA ATRAS (verificacion del diagnostico)')
+    print('  ───────────────────────────────────────────────────')
+
+    faltantes = backward_chain(regla_confirmada['id'], base_conocimiento, hechos)
+
+    if not faltantes:
+        print(f'  Diagnostico confirmado: {regla_confirmada["id"]} — {regla_confirmada["descripcion"]}')
+        print(f'  Todos los sintomas necesarios estan presentes: {regla_confirmada["condiciones"]}')
+    else:
+        print(f'  Diagnostico "{regla_confirmada["descripcion"]}" aun incompleto.')
+        print(f'  Faltaria confirmar: {faltantes}')
 
 # ──────────────────────────────────────────────────────────────
 # COMPONENTE 5: INTERFAZ DE USUARIO
