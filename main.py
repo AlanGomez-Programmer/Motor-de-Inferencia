@@ -121,9 +121,9 @@ def resolver_conflictos(conflict_set):
     """
     if not conflict_set:
         return None
-    return max(
+    return sorted(
         conflict_set,
-        key=lambda r: (r['confianza'], len(r['condiciones']))
+        key=lambda r: (r['confianza'], len(r['condiciones'])),reverse=True
     )
 
 
@@ -149,14 +149,18 @@ def inferir(base_conocimiento, hechos):
     print(f'  Reglas que aplican (conflict set): {[r["id"] for r in conflict_set]}')
     print()
 
-    regla = resolver_conflictos(conflict_set)
+    reglas = resolver_conflictos(conflict_set)
 
     print('  DIAGNÓSTICO')
     print('  ───────────────────────────────────────────────────')
-    print(f'  Regla aplicada: {regla["id"]} — {regla["descripcion"]}')
-    print(f'  Recomendación:  {regla["conclusion"]}')
-    print(f'  Confianza:      {regla["confianza"] * 100:.0f}%')
-    print()
+    contador = 1;
+    for regla in reglas:
+        print(f'  -> Diagnostico No.{contador}')
+        print(f'  Regla aplicada: {regla["id"]} — {regla["descripcion"]}')
+        print(f'  Recomendación:  {regla["conclusion"]}')
+        print(f'  Confianza:      {regla["confianza"] * 100:.0f}%')
+        contador += 1;
+        print()
 
     # COMPONENTE 4: INTERFAZ DE EXPLICACIÓN
     print('  TRAZABILIDAD DEL RAZONAMIENTO')
